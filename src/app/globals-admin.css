@@ -1,0 +1,112 @@
+/* AdminLTE 4 + Bootstrap 5 – dimuat hanya di layout admin */
+
+/* Import Bootstrap 5 via CDN (di-load di layout admin via <link>) */
+/* File ini berisi override dan extension khusus POTENSIA admin */
+
+:root {
+  --bs-primary: #1a5c38;
+  --bs-primary-rgb: 26,92,56;
+  --adminlte-sidebar-width: 250px;
+  --potensia-gold: #c9a227;
+}
+
+/* Sidebar */
+.main-sidebar {
+  background: linear-gradient(180deg, #0f3d25 0%, #1a5c38 100%) !important;
+}
+.sidebar-brand { border-bottom: 1px solid rgba(255,255,255,0.1); }
+.nav-sidebar .nav-link {
+  color: rgba(255,255,255,0.8) !important;
+  border-radius: 8px;
+  margin: 2px 8px;
+  transition: all 0.2s;
+}
+.nav-sidebar .nav-link:hover,
+.nav-sidebar .nav-link.active {
+  background: rgba(255,255,255,0.15) !important;
+  color: #fff !important;
+}
+.nav-sidebar .nav-link.active { background: rgba(201,162,39,0.25) !important; }
+
+/* Topbar */
+.app-header { border-bottom: 2px solid var(--bs-primary); background: #fff !important; }
+
+/* Cards */
+.card { border: none; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-radius: 12px; }
+.card-header { background: transparent; border-bottom: 1px solid #f1f5f9; }
+
+/* Stat cards */
+.stat-card {
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+}
+.stat-card::after {
+  content: "";
+  position: absolute;
+  right: -20px; top: -20px;
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+
+/* Status badges */
+.badge-draft        { background: #6b7280; color: #fff; }
+.badge-diajukan     { background: #d97706; color: #fff; }
+.badge-tervalidasi  { background: #0284c7; color: #fff; }
+.badge-dipublikasikan { background: #16a34a; color: #fff; }
+
+/* Stepper form */
+.form-stepper { display: flex; gap: 0; margin-bottom: 2rem; }
+.form-stepper-step {
+  flex: 1; text-align: center; padding: 12px 8px;
+  background: #f8fafc; border-top: 3px solid #e2e8f0;
+  font-size: 0.85rem; color: #64748b; font-weight: 500;
+  transition: all 0.3s;
+}
+.form-stepper-step.active {
+  background: #fff; border-top-color: #1a5c38;
+  color: #1a5c38; font-weight: 700;
+}
+.form-stepper-step.done {
+  background: #f0f9f4; border-top-color: #2d7a50;
+  color: #2d7a50;
+}
+
+/* Skor kelayakan bar */
+.skor-wrap { position: relative; height: 10px; background: #e2e8f0; border-radius: 5px; }
+.skor-fill  { height: 100%; border-radius: 5px; transition: width 0.8s ease; }
+
+/* Table admin */
+.table-potensi thead th { background: #f8fafc; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
+
+/* AI panel */
+.ai-panel {
+  background: linear-gradient(135deg, #f0f9f4 0%, #fffbeb 100%);
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+.ai-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #1a5c38; color: #fff;
+  font-size: 0.75rem; font-weight: 600;
+  padding: 4px 10px; border-radius: 20px;
+  margin-bottom: 0.75rem;
+}
+
+/* Focus ring */
+*:focus-visible { outline: 2px solid var(--potensia-gold); outline-offset: 2px; }
+
+/* Animasi loading AI */
+@keyframes thinking {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.95); }
+}
+.ai-thinking { animation: thinking 1.2s ease-in-out infinite; }
+
+/* Mobile first adjustments */
+@media (max-width: 576px) {
+  .form-stepper-step { font-size: 0.75rem; padding: 10px 4px; }
+  .card-body { padding: 1rem; }
+}
