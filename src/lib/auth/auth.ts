@@ -30,7 +30,7 @@ export async function signInWithEmail(email: string, password: string): Promise<
       .eq("id", data.user.id)
       .single();
 
-    const distrik = profile?.distrik as { nama: string } | null;
+    const distrik = (Array.isArray(profile?.distrik) ? profile.distrik[0] : profile?.distrik) as { nama: string } | null;
     const session: AppSession = {
       id: data.user.id,
       role: (profile?.peran as "admin" | "pendata") ?? "pendata",
@@ -68,7 +68,7 @@ export async function getSupabaseSession(): Promise<AppSession | null> {
       .eq("id", data.session.user.id)
       .single();
 
-    const distrik = profile?.distrik as { nama: string } | null;
+    const distrik = (Array.isArray(profile?.distrik) ? profile.distrik[0] : profile?.distrik) as { nama: string } | null;
     return {
       id: data.session.user.id,
       role: (profile?.peran as "admin" | "pendata") ?? "pendata",
