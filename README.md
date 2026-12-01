@@ -1,174 +1,210 @@
 # POTENSIA
-**Pendataan Profil Potensi dan Peluang Investasi Kabupaten Jayapura Berbasis AI**
 
-> Satu Data · Satu Aplikasi · Sejuta Peluang Investasi
+**Satu Data, Satu Aplikasi, Sejuta Peluang Investasi**
 
-Prototipe untuk Lomba Inovasi Teknologi 2026 – DPMPTSP Kabupaten Jayapura.
+Prototipe platform pendataan dan promosi potensi investasi 19 distrik Kabupaten Jayapura berbasis AI.
+Dibuat untuk **Lomba Inovasi Teknologi 2026 — DPMPTSP Kabupaten Jayapura**.
 
----
-
-## Tech Stack
-
-- **Next.js 15** (App Router) + TypeScript
-- **Tailwind CSS** – halaman publik
-- **Bootstrap 5 + AdminLTE** – dashboard admin
-- **Supabase** – PostgreSQL, Auth, Storage, RLS
-- **Leaflet + OpenStreetMap** – peta GIS
-- **Chart.js** – grafik dashboard
-- **Vercel** – deployment
+> ⚠️ Semua data dalam aplikasi ini bersifat ilustratif/contoh. Tidak mencerminkan data resmi pemerintah.
 
 ---
 
-## Instalasi
+## Fitur Utama
 
-### 1. Clone & install
+| Fitur | Keterangan |
+|---|---|
+| Beranda publik | Statistik, potensi unggulan, fitur AI |
+| Daftar peluang | Filter sektor, distrik, nilai; sort skor |
+| Detail peluang | Foto, peta lokasi, skor kelayakan rinci |
+| Bandingkan | Perbandingan 2–3 potensi berdampingan |
+| Peta GIS | Leaflet + OpenStreetMap, filter sektor/distrik |
+| Chatbot AI | Tanya natural language → kartu rekomendasi |
+| Form pendataan | 2 langkah (data lapangan → tinjau AI + kirim) |
+| Dashboard admin | Grafik Chart.js, statistik, tabel terbaru |
+| Validasi | Alur draft→diajukan→tervalidasi→dipublikasikan |
+| Manajemen user | Tambah/nonaktifkan akun pendata |
+| Alur sistem | Diagram SVG 3 jalur (pendata/admin/investor) |
+| Design system | Warna, tipografi, komponen, aksesibilitas |
+
+---
+
+## Prasyarat
+
+- Node.js ≥ 18
+- npm ≥ 9
+- (Opsional) Akun Supabase untuk database sungguhan
+- (Opsional) OpenAI API key untuk AI live
+
+---
+
+## Instalasi Cepat
 
 ```bash
-git clone <repo-url>
+# 1. Clone atau buka folder proyek
 cd aplikasi-potensia
+
+# 2. Install dependencies
 npm install
+
+# 3. Salin konfigurasi environment
+copy .env.example .env.local
+
+# 4. Edit .env.local — isi Supabase URL/key jika tersedia
+#    Tanpa Supabase, aplikasi tetap berjalan menggunakan data mock
+
+# 5. Jalankan dev server
+npm run dev
 ```
 
-### 2. Konfigurasi environment
+Buka http://localhost:3000
 
-```bash
-cp .env.example .env.local
-```
+---
 
-Edit `.env.local`:
+## Konfigurasi Environment
+
+Salin `.env.example` ke `.env.local` dan isi nilai berikut:
 
 ```env
-# Supabase (opsional – tanpa ini, aplikasi pakai data mock)
+# Supabase (opsional untuk demo — tanpa ini, data mock digunakan)
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
-# AI (opsional – tanpa ini, pakai respons tersimulasi)
-OPENAI_API_KEY=sk-...
-AI_MODE=simulated   # ganti ke "live" untuk OpenAI sungguhan
+# AI Mode: "simulated" (default) atau "live"
+AI_MODE=simulated
 
+# OpenAI (hanya diperlukan jika AI_MODE=live)
+OPENAI_API_KEY=sk-...
+
+# URL aplikasi
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-> **Catatan:** Aplikasi berjalan penuh tanpa Supabase menggunakan data mock di `src/lib/data/mock-data.ts`.
+### Mode AI
 
-### 3. Jalankan development server
+| Mode | Deskripsi |
+|---|---|
+| `simulated` (default) | Respons berbasis rule/mock, stabil untuk demo, tidak perlu API key |
+| `live` | Memanggil OpenAI GPT-4o-mini, memerlukan `OPENAI_API_KEY` |
+
+---
+
+## Setup Supabase (Opsional)
+
+Jika ingin menggunakan database sungguhan:
 
 ```bash
-npm run dev
-```
-
-Buka [http://localhost:3000](http://localhost:3000).
-
-### 4. Build production
-
-```bash
-npm run build
-npm start
+# 1. Buat proyek baru di https://supabase.com
+# 2. Jalankan migrasi schema
+#    Buka Supabase SQL Editor → paste isi supabase/migrations/001_schema.sql → Run
+# 3. Jalankan seed data
+#    Buka Supabase SQL Editor → paste isi supabase/migrations/002_seed.sql → Run
+# 4. Isi .env.local dengan URL dan key dari Settings > API
 ```
 
 ---
 
-## Setup Supabase (opsional)
+## Akses Demo (Tanpa Registrasi)
 
-1. Buat proyek baru di [supabase.com](https://supabase.com)
-2. Jalankan migrasi schema:
-   ```
-   supabase/migrations/001_schema.sql
-   ```
-3. Jalankan seed data contoh:
-   ```
-   supabase/migrations/002_seed.sql
-   ```
-4. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di `.env.local`
+Buka `/login` dan klik salah satu tombol:
+
+- **Masuk sebagai Admin (Demo)** — akses penuh: dashboard, validasi, publikasi, manajemen user
+- **Masuk sebagai Pendata (Demo)** — tambah data, pantau status
+
+Halaman publik (`/`, `/peluang`, `/peta`, `/chatbot`) tidak memerlukan login.
 
 ---
 
-## Ekspor PDF (screenshot semua layar)
+## Ekspor PDF
+
+Pastikan Playwright sudah terinstall:
 
 ```bash
-# Install Playwright browsers (sekali saja)
+# Install playwright
+npm install @playwright/test
 npx playwright install chromium
 
-# Jalankan dev server di terminal lain, lalu:
+# Jalankan dev server terlebih dahulu di terminal lain
+npm run dev
+
+# Ekspor semua layar ke PDF
 npm run export:pdf
 ```
 
-Screenshot tersimpan di `docs/screenshots/`.
+PDF akan tersimpan di `docs/screenshots/potensia-export.pdf`.
 
 ---
 
 ## Struktur Proyek
 
 ```
-src/
-├── app/
-│   ├── (public)/          # Halaman publik (Tailwind CSS)
-│   │   ├── page.tsx       # Beranda
-│   │   ├── peluang/       # Daftar & detail peluang investasi
-│   │   ├── peta/          # Peta GIS Leaflet
-│   │   ├── chatbot/       # Chatbot investor AI
-│   │   ├── alur/          # Diagram alur sistem
-│   │   ├── tentang/       # Tentang prototipe
-│   │   ├── design-system/ # Panduan design system
-│   │   └── login/         # Halaman login
-│   ├── (admin)/admin/     # Dashboard admin (Bootstrap 5)
-│   │   ├── page.tsx       # Dashboard ringkasan
-│   │   ├── potensi/       # CRUD data potensi
-│   │   └── validasi/      # Validasi & publikasi
-│   └── api/ai/            # Route Handler AI
-├── components/
-│   ├── public/            # Navbar, Footer, komponen peta
-│   └── admin/             # AdminShell (sidebar + topbar)
-└── lib/
-    ├── data/mock-data.ts  # 25 data contoh + helper
-    ├── auth/demo-auth.ts  # Demo session (localStorage)
-    └── supabase/          # Supabase client (server & browser)
-supabase/migrations/
-├── 001_schema.sql         # Schema lengkap + RLS
-└── 002_seed.sql           # 25 data contoh
-docs/
-└── ALUR_DEMO.md           # Panduan demo 5 menit
+aplikasi-potensia/
+├── src/
+│   ├── app/
+│   │   ├── (public)/          # Halaman publik (Tailwind)
+│   │   │   ├── page.tsx       # Beranda
+│   │   │   ├── peluang/       # Daftar + detail + bandingkan
+│   │   │   ├── peta/          # Peta GIS
+│   │   │   ├── chatbot/       # Chatbot AI
+│   │   │   ├── login/         # Login petugas
+│   │   │   ├── alur/          # Diagram alur sistem
+│   │   │   ├── tentang/       # Tentang prototipe
+│   │   │   └── design-system/ # Design system
+│   │   ├── (admin)/admin/     # Panel admin (Bootstrap)
+│   │   │   ├── page.tsx       # Dashboard
+│   │   │   ├── potensi/       # Daftar + tambah + detail
+│   │   │   ├── validasi/      # Validasi data
+│   │   │   └── users/         # Manajemen pengguna
+│   │   └── api/ai/            # Route Handler AI
+│   │       ├── chatbot/       # Chatbot investor
+│   │       ├── ringkasan/     # Ringkasan profil
+│   │       └── skor/          # Skor kelayakan
+│   ├── components/
+│   │   ├── public/            # Navbar, Footer, Peta, Chatbot
+│   │   └── admin/             # AdminShell, Dashboard, Form, dll.
+│   └── lib/
+│       ├── data/mock-data.ts  # Data contoh 15+ potensi
+│       ├── auth/demo-auth.ts  # Auth demo localStorage
+│       └── supabase/          # Client + Server Supabase
+├── supabase/migrations/       # SQL schema + seed
+├── scripts/export-pdf.spec.ts # Playwright PDF export
+├── docs/ALUR_DEMO.md          # Panduan demo 5 menit
+└── .env.example               # Template environment
 ```
 
 ---
 
-## Akses Demo
+## Skrip NPM
 
-| Peran | Cara Masuk |
-|-------|-----------|
-| Publik / Investor | Langsung buka `/` tanpa login |
-| Admin DPMPTSP | `/login` → "Masuk sebagai Admin (demo)" |
-| Pendata Lapangan | `/login` → "Masuk sebagai Pendata (demo)" |
-
----
-
-## Fitur AI
-
-| Fitur | Mode Default | Mode Live |
-|-------|-------------|-----------|
-| Ringkasan profil otomatis | Simulasi deterministik | OpenAI GPT-4o-mini |
-| Chatbot investor | Query database lokal | OpenAI (via `/api/ai`) |
-| Skor kelayakan | Formula transparan (4 komponen) | Formula (tidak berubah) |
-
-Aktifkan mode live: set `AI_MODE=live` dan `OPENAI_API_KEY` di `.env.local`.
+| Skrip | Fungsi |
+|---|---|
+| `npm run dev` | Dev server (localhost:3000) |
+| `npm run build` | Build produksi |
+| `npm run start` | Jalankan build produksi |
+| `npm run lint` | ESLint |
+| `npm run export:pdf` | Ekspor semua layar ke PDF |
 
 ---
 
 ## Deploy ke Vercel
 
 ```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
 vercel --prod
 ```
 
-Set environment variables di Vercel Dashboard sesuai `.env.example`.
+Tambahkan environment variables di dashboard Vercel:
+Settings → Environment Variables → tambahkan semua dari `.env.local`.
 
 ---
 
-## Lisensi & Etika Data
+## Lisensi & Atribusi
 
-- Seluruh data adalah **data contoh ilustratif** untuk keperluan demo lomba
-- Koordinat GPS bersifat ilustratif, bukan lokasi aktual
-- Foto dari [Unsplash](https://unsplash.com) (lisensi bebas CC0)
-- Peta dari [OpenStreetMap](https://openstreetmap.org) (© kontributor OSM, ODbL)
-- Tidak ada data pribadi – kontak ditulis berupa jabatan/instansi
+- Prototipe untuk keperluan lomba — bukan untuk produksi
+- Foto: [Unsplash](https://unsplash.com) (bebas lisensi)
+- Peta: © [OpenStreetMap](https://www.openstreetmap.org/copyright) Contributors
+- Ikon: [Bootstrap Icons](https://icons.getbootstrap.com) MIT License
+- Font: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) + [Inter](https://fonts.google.com/specimen/Inter) (OFL)

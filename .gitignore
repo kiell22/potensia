@@ -1,4 +1,32 @@
-node_modules
-.next
-.env.local
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+
+# Environment
 .env*.local
+!.env.example
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Playwright screenshots (kecuali PDF akhir)
+docs/screenshots/*.png
+docs/screenshots/_export.html
+
+# OS
+.DS_Store
+Thumbs.db

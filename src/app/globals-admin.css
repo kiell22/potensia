@@ -1,112 +1,201 @@
-/* AdminLTE 4 + Bootstrap 5 – dimuat hanya di layout admin */
-
-/* Import Bootstrap 5 via CDN (di-load di layout admin via <link>) */
-/* File ini berisi override dan extension khusus POTENSIA admin */
+/* =============================================
+   POTENSIA Admin – CSS Override & Extension
+   Bootstrap 5 + AdminLTE style customization
+   Di-import HANYA di (admin)/layout.tsx
+   ============================================= */
 
 :root {
-  --bs-primary: #1a5c38;
-  --bs-primary-rgb: 26,92,56;
-  --adminlte-sidebar-width: 250px;
+  --potensia-green: #1a5c38;
+  --potensia-green-light: #2d7a50;
+  --potensia-green-dark: #0f3d25;
   --potensia-gold: #c9a227;
+  --potensia-blue: #1a4a7a;
 }
 
-/* Sidebar */
+/* ---- Sidebar ---- */
 .main-sidebar {
   background: linear-gradient(180deg, #0f3d25 0%, #1a5c38 100%) !important;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.15);
 }
-.sidebar-brand { border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sidebar-brand {
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
 .nav-sidebar .nav-link {
-  color: rgba(255,255,255,0.8) !important;
+  color: rgba(255,255,255,0.75) !important;
   border-radius: 8px;
-  margin: 2px 8px;
-  transition: all 0.2s;
+  margin: 2px 4px;
+  transition: all 0.2s ease;
+  font-size: 13px;
 }
-.nav-sidebar .nav-link:hover,
-.nav-sidebar .nav-link.active {
-  background: rgba(255,255,255,0.15) !important;
+.nav-sidebar .nav-link:hover {
+  background: rgba(255,255,255,0.12) !important;
   color: #fff !important;
 }
-.nav-sidebar .nav-link.active { background: rgba(201,162,39,0.25) !important; }
+.nav-sidebar .nav-link.active {
+  background: rgba(201,162,39,0.25) !important;
+  color: #fff !important;
+  font-weight: 600;
+}
 
-/* Topbar */
-.app-header { border-bottom: 2px solid var(--bs-primary); background: #fff !important; }
+/* ---- Topbar ---- */
+.app-header {
+  border-bottom: 2px solid var(--potensia-green) !important;
+  background: #fff !important;
+}
 
-/* Cards */
-.card { border: none; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-radius: 12px; }
-.card-header { background: transparent; border-bottom: 1px solid #f1f5f9; }
+/* ---- Cards ---- */
+.card {
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07) !important;
+  border-radius: 12px !important;
+}
+.card-header {
+  background: transparent !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  padding: 12px 16px !important;
+  font-size: 14px;
+}
 
-/* Stat cards */
+/* ---- Stat cards ---- */
 .stat-card {
-  border-radius: 16px;
+  border-radius: 16px !important;
   overflow: hidden;
   position: relative;
 }
 .stat-card::after {
   content: "";
   position: absolute;
-  right: -20px; top: -20px;
-  width: 100px; height: 100px;
+  right: -20px;
+  top: -20px;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
   background: rgba(255,255,255,0.08);
+  pointer-events: none;
 }
 
-/* Status badges */
-.badge-draft        { background: #6b7280; color: #fff; }
-.badge-diajukan     { background: #d97706; color: #fff; }
-.badge-tervalidasi  { background: #0284c7; color: #fff; }
-.badge-dipublikasikan { background: #16a34a; color: #fff; }
+/* ---- Status badges ---- */
+.badge-draft         { background: #6b7280 !important; color: #fff !important; }
+.badge-diajukan      { background: #d97706 !important; color: #fff !important; }
+.badge-tervalidasi   { background: #0284c7 !important; color: #fff !important; }
+.badge-dipublikasikan{ background: #16a34a !important; color: #fff !important; }
 
-/* Stepper form */
-.form-stepper { display: flex; gap: 0; margin-bottom: 2rem; }
+/* ---- Form stepper ---- */
+.form-stepper {
+  display: flex;
+  margin-bottom: 1.5rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
 .form-stepper-step {
-  flex: 1; text-align: center; padding: 12px 8px;
-  background: #f8fafc; border-top: 3px solid #e2e8f0;
-  font-size: 0.85rem; color: #64748b; font-weight: 500;
+  flex: 1;
+  text-align: center;
+  padding: 14px 8px;
+  background: #f8fafc;
+  border-top: 3px solid #e2e8f0;
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
   transition: all 0.3s;
 }
 .form-stepper-step.active {
-  background: #fff; border-top-color: #1a5c38;
-  color: #1a5c38; font-weight: 700;
+  background: #fff;
+  border-top-color: var(--potensia-green);
+  color: var(--potensia-green);
+  font-weight: 700;
 }
 .form-stepper-step.done {
-  background: #f0f9f4; border-top-color: #2d7a50;
-  color: #2d7a50;
+  background: #f0f9f4;
+  border-top-color: var(--potensia-green-light);
+  color: var(--potensia-green-light);
 }
 
-/* Skor kelayakan bar */
-.skor-wrap { position: relative; height: 10px; background: #e2e8f0; border-radius: 5px; }
-.skor-fill  { height: 100%; border-radius: 5px; transition: width 0.8s ease; }
+/* ---- Skor kelayakan bar ---- */
+.skor-wrap {
+  position: relative;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.skor-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s ease;
+}
 
-/* Table admin */
-.table-potensi thead th { background: #f8fafc; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
+/* ---- Tabel admin ---- */
+.table-potensi thead th {
+  background: #f8fafc;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  font-weight: 600;
+  border-bottom: 1px solid #e2e8f0 !important;
+  white-space: nowrap;
+}
+.table-potensi tbody tr:hover {
+  background: #f8fafc;
+}
 
-/* AI panel */
+/* ---- Panel AI ---- */
 .ai-panel {
   background: linear-gradient(135deg, #f0f9f4 0%, #fffbeb 100%);
   border: 1px solid #bbf7d0;
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 1.25rem;
 }
 .ai-badge {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: #1a5c38; color: #fff;
-  font-size: 0.75rem; font-weight: 600;
-  padding: 4px 10px; border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--potensia-green);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
   margin-bottom: 0.75rem;
+  letter-spacing: 0.03em;
 }
 
-/* Focus ring */
-*:focus-visible { outline: 2px solid var(--potensia-gold); outline-offset: 2px; }
+/* ---- Focus ring aksesibilitas ---- */
+*:focus-visible {
+  outline: 2px solid var(--potensia-gold) !important;
+  outline-offset: 2px !important;
+}
 
-/* Animasi loading AI */
+/* ---- Animasi loading AI ---- */
 @keyframes thinking {
-  0%,100% { opacity: 1; transform: scale(1); }
-  50%      { opacity: 0.5; transform: scale(0.95); }
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
 }
-.ai-thinking { animation: thinking 1.2s ease-in-out infinite; }
+.ai-thinking {
+  animation: thinking 1.2s ease-in-out infinite;
+}
 
-/* Mobile first adjustments */
+/* ---- Tombol border dashed upload foto ---- */
+.border-dashed {
+  border-style: dashed !important;
+}
+
+/* ---- Responsive ---- */
 @media (max-width: 576px) {
-  .form-stepper-step { font-size: 0.75rem; padding: 10px 4px; }
-  .card-body { padding: 1rem; }
+  .form-stepper-step { font-size: 12px; padding: 10px 6px; }
+  .card-body { padding: 0.875rem !important; }
+  .stat-card .card-body { padding: 0.75rem !important; }
+  .table-potensi thead th { font-size: 10px; }
+}
+
+/* ---- Sticky bottom form footer ---- */
+.sticky-bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  border-top: 1px solid #e2e8f0;
+  background: #fff;
+  padding: 12px 0;
+  margin-top: 16px;
 }
