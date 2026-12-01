@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS distrik (
 CREATE TABLE IF NOT EXISTS kampung (
   id        SERIAL PRIMARY KEY,
   nama      VARCHAR(150) NOT NULL,
-  distrik_id INTEGER NOT NULL REFERENCES distrik(id) ON DELETE CASCADE
+  distrik_id INTEGER NOT NULL REFERENCES distrik(id) ON DELETE CASCADE,
+  UNIQUE (nama, distrik_id)
 );
 
 CREATE TABLE IF NOT EXISTS sektor (
@@ -91,6 +92,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS potensi_updated_at ON potensi;
 CREATE TRIGGER potensi_updated_at
   BEFORE UPDATE ON potensi
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
@@ -128,10 +130,12 @@ ALTER TABLE potensi_infrastruktur ENABLE ROW LEVEL SECURITY;
 ALTER TABLE potensi_file         ENABLE ROW LEVEL SECURITY;
 
 -- Publik: hanya baca potensi dipublikasikan
+DROP POLICY IF EXISTS "publik_baca_dipublikasikan" ON potensi;
 CREATE POLICY "publik_baca_dipublikasikan" ON potensi
   FOR SELECT USING (status = 'dipublikasikan');
 
 -- Pendata: baca semua miliknya; tulis miliknya
+DROP POLICY IF EXISTS "pendata_kelola_milik" ON potensi;
 CREATE POLICY "pendata_kelola_milik" ON potensi
   FOR ALL USING (
     auth.uid() = created_by
@@ -142,19 +146,23 @@ CREATE POLICY "pendata_kelola_milik" ON potensi
   );
 
 -- Admin: akses penuh
+DROP POLICY IF EXISTS "admin_akses_penuh" ON potensi;
 CREATE POLICY "admin_akses_penuh" ON potensi
   FOR ALL USING (
     EXISTS (SELECT 1 FROM profiles p WHERE p.id = auth.uid() AND p.peran = 'admin')
   );
 
 -- Profil: baca sendiri
+DROP POLICY IF EXISTS "profil_baca_sendiri" ON profiles;
 CREATE POLICY "profil_baca_sendiri" ON profiles
   FOR SELECT USING (auth.uid() = id);
 
+DROP POLICY IF EXISTS "profil_update_sendiri" ON profiles;
 CREATE POLICY "profil_update_sendiri" ON profiles
   FOR UPDATE USING (auth.uid() = id);
 
 -- File: ikuti kebijakan potensi induknya
+DROP POLICY IF EXISTS "file_publik_baca" ON potensi_file;
 CREATE POLICY "file_publik_baca" ON potensi_file
   FOR SELECT USING (
     EXISTS (SELECT 1 FROM potensi pt WHERE pt.id = potensi_id AND pt.status = 'dipublikasikan')
@@ -162,6 +170,7 @@ CREATE POLICY "file_publik_baca" ON potensi_file
   );
 
 -- Infrastruktur join: baca publik
+DROP POLICY IF EXISTS "infra_publik_baca" ON potensi_infrastruktur;
 CREATE POLICY "infra_publik_baca" ON potensi_infrastruktur
   FOR SELECT USING (TRUE);
 
@@ -172,6 +181,11 @@ ALTER TABLE sektor             ENABLE ROW LEVEL SECURITY;
 ALTER TABLE status_lahan       ENABLE ROW LEVEL SECURITY;
 ALTER TABLE infrastruktur      ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "ref_publik_baca" ON distrik;
+DROP POLICY IF EXISTS "ref_publik_baca" ON kampung;
+DROP POLICY IF EXISTS "ref_publik_baca" ON sektor;
+DROP POLICY IF EXISTS "ref_publik_baca" ON status_lahan;
+DROP POLICY IF EXISTS "ref_publik_baca" ON infrastruktur;
 CREATE POLICY "ref_publik_baca" ON distrik           FOR SELECT USING (TRUE);
 CREATE POLICY "ref_publik_baca" ON kampung            FOR SELECT USING (TRUE);
 CREATE POLICY "ref_publik_baca" ON sektor             FOR SELECT USING (TRUE);

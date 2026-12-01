@@ -1,8 +1,7 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import Link from "next/link";
 import { formatRupiah } from "@/lib/data/mock-data";
-import { getPotensiAdmin } from "@/lib/data/potensi";
 import type { PotensiItem } from "@/lib/data/mock-data";
 
 type StatusTarget = "tervalidasi" | "dipublikasikan" | "draft";
@@ -12,9 +11,11 @@ const badgeWarna: Record<string, string> = {
   dipublikasikan: "success", draft: "secondary",
 };
 
-export default function ValidasiClient() {
-  const [antrean, setAntrean] = useState<PotensiItem[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function ValidasiClient({ initialData }: { initialData: PotensiItem[] }) {
+  const [antrean, setAntrean] = useState<PotensiItem[]>(
+    initialData.filter(p => p.status !== "dipublikasikan")
+  );
+  const [loading, setLoading] = useState(false);
   const [dipilih, setDipilih] = useState<string | null>(null);
   const [catatan, setCatatan] = useState("");
   const [modalTarget, setModalTarget] = useState<StatusTarget | null>(null);
@@ -23,12 +24,13 @@ export default function ValidasiClient() {
 
   const fetchData = useCallback(async () => {
     setLoading(true);
-    const all = await getPotensiAdmin();
-    setAntrean(all.filter(p => p.status !== "dipublikasikan"));
+    const res = await fetch("/api/potensi");
+    if (res.ok) {
+      const all: PotensiItem[] = await res.json();
+      setAntrean(all.filter(p => p.status !== "dipublikasikan"));
+    }
     setLoading(false);
   }, []);
-
-  useEffect(() => { fetchData(); }, [fetchData]);
 
   const buka = (id: string, target: StatusTarget) => {
     setDipilih(id); setModalTarget(target); setCatatan("");

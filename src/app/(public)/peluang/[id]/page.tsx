@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import Navbar from "@/components/public/Navbar";
 import Footer from "@/components/public/Footer";
 import Link from "next/link";
-import { POTENSI_DATA, formatRupiah } from "@/lib/data/mock-data";
+import { formatRupiah } from "@/lib/data/mock-data";
 import { notFound } from "next/navigation";
 import PetaMiniClient from "@/components/public/PetaMiniClient";
+import { getPotensiById, getPotensiList } from "@/lib/data/potensi";
 
-export function generateStaticParams() {
-  return POTENSI_DATA.map(p => ({ id: p.id }));
+export async function generateStaticParams() {
+  const data = await getPotensiList();
+  return data.map(p => ({ id: p.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const p = POTENSI_DATA.find(x => x.id === id);
+  const p = await getPotensiById(id);
   return {
     title: p ? p.nama : "Detail Peluang Investasi",
     description: p ? p.ringkasan_ai : "Detail potensi investasi Kabupaten Jayapura.",
@@ -21,11 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function DetailPeluangPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const p = POTENSI_DATA.find(x => x.id === id);
+  const p = await getPotensiById(id);
   if (!p) notFound();
 
   const skorColor = p.skor_kelayakan >= 80 ? "#16a34a" : p.skor_kelayakan >= 65 ? "#d97706" : "#dc2626";
-  const related = POTENSI_DATA.filter(x => x.id !== p.id && x.sektor === p.sektor).slice(0, 3);
+  const allData = await getPotensiList();
+  const related = allData.filter(x => x.id !== p.id && x.sektor === p.sektor).slice(0, 3);
 
   return (
     <>

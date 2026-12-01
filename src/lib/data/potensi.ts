@@ -83,7 +83,8 @@ export async function getPotensiAdmin(): Promise<PotensiItem[]> {
         foto:potensi_file(url, urutan, tipe)
       `)
       .order("created_at", { ascending: false });
-    if (error || !data?.length) return POTENSI_DATA;
+    if (error) { console.error("[getPotensiAdmin] error:", error.message, error.code); return POTENSI_DATA; }
+    if (!data?.length) { console.warn("[getPotensiAdmin] data kosong"); return POTENSI_DATA; }
     return data.map((row) => {
       const s = row.sektor as unknown as Record<string, string> | null;
       const d = row.distrik as unknown as Record<string, string> | null;

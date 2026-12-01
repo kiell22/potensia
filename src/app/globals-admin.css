@@ -17,24 +17,35 @@
   background: linear-gradient(180deg, #0f3d25 0%, #1a5c38 100%) !important;
   box-shadow: 2px 0 8px rgba(0,0,0,0.15);
 }
+.main-sidebar a,
+.main-sidebar button {
+  color: rgba(255,255,255,0.80) !important;
+  text-decoration: none !important;
+}
+.main-sidebar a:hover {
+  color: #fff !important;
+}
 .sidebar-brand {
   border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 .nav-sidebar .nav-link {
-  color: rgba(255,255,255,0.75) !important;
+  color: rgba(255,255,255,0.80) !important;
   border-radius: 8px;
   margin: 2px 4px;
   transition: all 0.2s ease;
   font-size: 13px;
+  text-decoration: none !important;
 }
 .nav-sidebar .nav-link:hover {
   background: rgba(255,255,255,0.12) !important;
   color: #fff !important;
+  text-decoration: none !important;
 }
 .nav-sidebar .nav-link.active {
   background: rgba(201,162,39,0.25) !important;
   color: #fff !important;
   font-weight: 600;
+  border-left: 3px solid var(--potensia-gold);
 }
 
 /* ---- Topbar ---- */

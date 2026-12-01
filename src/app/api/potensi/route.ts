@@ -11,6 +11,65 @@ const USE_SUPABASE =
   !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
   process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://your-project.supabase.co";
 
+export async function GET(req: NextRequest) {
+  if (!USE_SUPABASE) {
+    const { POTENSI_DATA } = await import("@/lib/data/mock-data");
+    return NextResponse.json({ data: POTENSI_DATA });
+  }
+  try {
+    const { searchParams } = new URL(req.url);
+    const statusFilter = searchParams.get("status");
+    const supabase = getAdmin();
+    let query = supabase
+      .from("potensi")
+      .select(`
+        id, nama, status, skor_kelayakan, estimasi_nilai_investasi,
+        created_at, published_at, is_contoh, deskripsi, ringkasan_ai,
+        latitude, longitude, luas_kapasitas, satuan, kontak,
+        sektor:sektor_id(nama, warna, ikon),
+        distrik:distrik_id(nama),
+        kampung:kampung_id(nama),
+        status_lahan:status_lahan_id(label),
+        foto:potensi_file(url, urutan, tipe),
+        infra:potensi_infrastruktur(infrastruktur:infrastruktur_id(label))
+      `)
+      .order("created_at", { ascending: false });
+    if (statusFilter) query = query.eq("status", statusFilter);
+    const { data, error } = await query;
+    if (error) throw error;
+    const mapped = (data ?? []).map((row: Record<string, unknown>) => {
+      const s = row.sektor as Record<string, string> | null;
+      const d = row.distrik as Record<string, string> | null;
+      const k = row.kampung as Record<string, string> | null;
+      const sl = row.status_lahan as Record<string, string> | null;
+      const fotos = (row.foto as { url: string; urutan: number; tipe: string }[]) ?? [];
+      const infras = (row.infra as { infrastruktur: { label: string } }[]) ?? [];
+      return {
+        id: row.id, nama: row.nama, status: row.status,
+        skor_kelayakan: row.skor_kelayakan ?? 0,
+        estimasi_nilai_investasi: row.estimasi_nilai_investasi ?? 0,
+        published_at: row.published_at ?? row.created_at,
+        is_contoh: row.is_contoh, deskripsi: row.deskripsi ?? "",
+        ringkasan_ai: row.ringkasan_ai ?? "",
+        latitude: row.latitude, longitude: row.longitude,
+        luas_kapasitas: row.luas_kapasitas, satuan: row.satuan,
+        kontak: row.kontak ?? "",
+        sektor: s?.nama ?? "", sektor_warna: s?.warna ?? "#1a5c38", sektor_ikon: s?.ikon ?? "bi-gem",
+        distrik: d?.nama ?? "", kampung: k?.nama,
+        status_lahan: sl?.label ?? "",
+        foto_utama: fotos.find(f => f.tipe === "foto")?.url ?? "",
+        semua_foto: fotos.filter(f => f.tipe === "foto").map(f => f.url),
+        infrastruktur_list: infras.map(i => i.infrastruktur?.label).filter(Boolean),
+        skor_rincian: { infrastruktur: 0, status_lahan: 0, nilai_investasi: 0, kelengkapan_data: 0 },
+      };
+    });
+    return NextResponse.json({ data: mapped });
+  } catch (e) {
+    console.error("[GET /api/potensi]", e);
+    return NextResponse.json({ error: String(e) }, { status: 500 });
+  }
+}
+
 export async function POST(req: NextRequest) {
   if (!USE_SUPABASE) {
     return NextResponse.json({ success: true, id: "mock-" + Date.now(), mock: true });

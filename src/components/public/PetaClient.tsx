@@ -1,9 +1,9 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SEKTOR, DISTRIK } from "@/lib/data/mock-data";
+import type { PotensiItem } from "@/lib/data/mock-data";
 
-// Load Leaflet hanya di client
 const PetaMapInner = dynamic(() => import("./PetaMapInner"), {
   ssr: false,
   loading: () => (
@@ -19,6 +19,14 @@ const PetaMapInner = dynamic(() => import("./PetaMapInner"), {
 export default function PetaClient() {
   const [filterSektor, setFilterSektor]   = useState("");
   const [filterDistrik, setFilterDistrik] = useState("");
+  const [potensiData, setPotensiData]     = useState<PotensiItem[]>([]);
+
+  useEffect(() => {
+    fetch("/api/potensi?status=dipublikasikan")
+      .then(r => r.json())
+      .then(json => setPotensiData(json.data ?? []))
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -80,7 +88,7 @@ export default function PetaClient() {
 
       {/* Peta */}
       <div className="rounded-2xl overflow-hidden border border-gray-200 shadow-sm">
-        <PetaMapInner filterSektor={filterSektor} filterDistrik={filterDistrik} />
+        <PetaMapInner filterSektor={filterSektor} filterDistrik={filterDistrik} potensiData={potensiData} />
       </div>
 
       <p className="inline-flex items-center gap-1.5 text-xs text-amber-600 mt-3">

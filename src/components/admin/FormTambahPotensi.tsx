@@ -1,10 +1,12 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { SEKTOR, DISTRIK, STATUS_LAHAN, INFRASTRUKTUR } from "@/lib/data/mock-data";
+import { DISTRIK, STATUS_LAHAN, INFRASTRUKTUR } from "@/lib/data/mock-data";
 import { formatRupiah } from "@/lib/data/mock-data";
 
 type Langkah = 1 | 2;
+
+interface SektorItem { id: number; nama: string; warna: string; ikon: string; }
 
 interface FormData {
   nama: string;
@@ -44,7 +46,15 @@ export default function FormTambahPotensi() {
   const [aiRincian, setAiRincian]     = useState<Record<string, number> | null>(null);
   const [submitted, setSubmitted]     = useState(false);
   const [submitting, setSubmitting]   = useState(false);
+  const [sektorList, setSektorList]   = useState<SektorItem[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fetch("/api/referensi/sektor")
+      .then(r => r.json())
+      .then(d => setSektorList(d.data ?? []))
+      .catch(() => {});
+  }, []);
 
   /* ---- Helpers ---- */
   const set = (k: keyof FormData, v: string | string[]) =>
@@ -96,7 +106,7 @@ export default function FormTambahPotensi() {
           body: JSON.stringify({
             nama: form.nama,
             catatan: form.catatan_ai || form.deskripsi,
-            sektor_manual: SEKTOR.find(s => s.id.toString() === form.sektor_id)?.nama,
+            sektor_manual: sektorList.find(s => s.id.toString() === form.sektor_id)?.nama,
           }),
         }),
         fetch("/api/ai/skor", {
@@ -242,7 +252,7 @@ export default function FormTambahPotensi() {
                   <select id="sektor" className={`form-select ${errors.sektor_id ? "is-invalid" : ""}`}
                     value={form.sektor_id} onChange={e => set("sektor_id", e.target.value)}>
                     <option value="">-- Pilih Sektor --</option>
-                    {SEKTOR.map(s => (
+                    {sektorList.map(s => (
                       <option key={s.id} value={s.id.toString()}>{s.nama}</option>
                     ))}
                   </select>
@@ -566,7 +576,7 @@ export default function FormTambahPotensi() {
                 <div className="row g-3">
                   {[
                     { label: "Nama Potensi",           nilai: form.nama },
-                    { label: "Sektor",                  nilai: SEKTOR.find(s=>s.id.toString()===form.sektor_id)?.nama ?? "-" },
+                    { label: "Sektor", nilai: sektorList.find(s=>s.id.toString()===form.sektor_id)?.nama ?? "-" },
                     { label: "Distrik",                 nilai: form.distrik },
                     { label: "Kampung",                 nilai: form.kampung || "-" },
                     { label: "Koordinat",               nilai: form.latitude && form.longitude ? `${form.latitude}, ${form.longitude}` : "Belum diisi" },

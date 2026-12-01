@@ -1,16 +1,17 @@
 "use client";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import { POTENSI_DATA, formatRupiah } from "@/lib/data/mock-data";
-import Link from "next/link";
+import { formatRupiah } from "@/lib/data/mock-data";
+import type { PotensiItem } from "@/lib/data/mock-data";
 
 interface Props {
   filterSektor: string;
   filterDistrik: string;
+  potensiData: PotensiItem[];
 }
 
-export default function PetaMapInner({ filterSektor, filterDistrik }: Props) {
-  const data = POTENSI_DATA.filter(p => {
+export default function PetaMapInner({ filterSektor, filterDistrik, potensiData }: Props) {
+  const data = potensiData.filter(p => {
     if (filterSektor  && p.sektor  !== filterSektor)  return false;
     if (filterDistrik && p.distrik !== filterDistrik) return false;
     return true;

@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { getDemoSession, clearDemoSession, type DemoSession } from "@/lib/auth/demo-auth";
+import { createClient } from "@/lib/supabase/client";
+import type { User } from "@supabase/supabase-js";
 
 const NAV = [
   { href: "/admin",              label: "Dashboard",         ikon: "bi-speedometer2" },
@@ -14,21 +15,29 @@ const NAV = [
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router   = useRouter();
-  const [session, setSession] = useState<DemoSession | null>(null);
+  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [role, setRole] = useState<string>("pendata");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   useEffect(() => {
-    const s = getDemoSession();
-    if (!s) router.replace("/login");
-    else setSession(s);
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) { router.replace("/login"); return; }
+      setUser(data.user);
+      setRole((data.user.user_metadata?.role as string) ?? "pendata");
+    });
   }, [router]);
 
-  const keluar = () => {
-    clearDemoSession();
+  const keluar = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
     router.push("/login");
   };
 
-  if (!session) return (
+  const session = user !== undefined ? (user ? { nama: user.user_metadata?.nama ?? user.email ?? "", role } : null) : null;
+
+  if (user === undefined || !session) return (
     <div className="d-flex align-items-center justify-content-center vh-100">
       <div className="text-center text-muted">
         <div className="spinner-border text-success mb-3" role="status">
@@ -75,26 +84,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </button>
         </div>
 
-        {/* Profil */}
-        <div className="px-3 py-2 mx-3 my-1 rounded-2" style={{ background: "rgba(255,255,255,0.08)" }}>
-          <div className="d-flex align-items-center gap-2">
-            <div className="rounded-circle d-flex align-items-center justify-content-center bg-warning text-white"
-              style={{ width: 32, height: 32, fontSize: 14 }}>
-              <i className={`bi ${session.role === "admin" ? "bi-person-badge-fill" : "bi-person-workspace"}`}></i>
-            </div>
-            <div style={{ overflow: "hidden" }}>
-              <div className="text-white fw-semibold text-truncate" style={{ fontSize: 12 }}>{session.nama}</div>
-              <span className={`badge ${session.role === "admin" ? "bg-warning text-dark" : "bg-info"}`}
-                style={{ fontSize: 9 }}>
-                {session.role === "admin" ? "Admin" : "Pendata"}
-              </span>
-            </div>
-          </div>
-        </div>
-
         {/* Navigasi */}
         <nav className="nav flex-column px-2 mt-2 flex-grow-1" aria-label="Menu admin">
-          {NAV.filter(n => !n.adminOnly || session.role === "admin").map(({ href, label, ikon }) => {
+          {NAV.filter(n => !n.adminOnly || role === "admin").map(({ href, label, ikon }) => {
             const aktif = pathname === href || (href !== "/admin" && pathname.startsWith(href));
             return (
               <Link
@@ -113,16 +105,6 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
         {/* Footer sidebar */}
         <div className="p-3 border-top" style={{ borderColor: "rgba(255,255,255,0.1) !important" }}>
-          <Link href="/" target="_blank"
-            className="btn btn-sm w-100 mb-2 d-flex align-items-center justify-content-center gap-2"
-            style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.7)", border: "none", fontSize: 12 }}>
-            <i className="bi bi-globe2"></i> Lihat Situs Publik
-          </Link>
-          <button onClick={keluar}
-            className="btn btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
-            style={{ background: "rgba(220,38,38,0.15)", color: "#fca5a5", border: "none", fontSize: 12 }}>
-            <i className="bi bi-box-arrow-left"></i> Keluar
-          </button>
         </div>
       </aside>
 
@@ -149,15 +131,50 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </span>
 
           <div className="ms-auto d-flex align-items-center gap-2">
-            <span className="badge bg-success-subtle text-success d-none d-sm-inline">
-              <i className="bi bi-circle-fill" style={{ fontSize: 7 }}></i> Demo
-            </span>
-            <Link href="/admin/potensi/tambah"
-              className="btn btn-sm btn-success d-flex align-items-center gap-1"
-              style={{ fontSize: 12 }}>
-              <i className="bi bi-plus-lg"></i>
-              <span className="d-none d-sm-inline">Tambah Potensi</span>
-            </Link>
+            {/* Dropdown profil */}
+            <div className="position-relative">
+              <button
+                onClick={() => setDropdownOpen(o => !o)}
+                className="btn btn-sm d-flex align-items-center gap-2 px-2 py-1 rounded-3 border"
+                style={{ fontSize: 13, borderColor: "#e2e8f0", background: "#f8fafc" }}
+              >
+                <div className="rounded-circle d-flex align-items-center justify-content-center bg-success text-white"
+                  style={{ width: 28, height: 28, fontSize: 13, flexShrink: 0 }}>
+                  <i className={`bi ${role === "admin" ? "bi-person-badge-fill" : "bi-person-workspace"}`}></i>
+                </div>
+                <div className="d-none d-sm-block text-start" style={{ lineHeight: 1.2 }}>
+                  <div className="fw-semibold text-dark" style={{ fontSize: 12 }}>{session.nama}</div>
+                  <div className="text-muted" style={{ fontSize: 10 }}>{role === "admin" ? "Admin" : "Pendata"}</div>
+                </div>
+                <i className="bi bi-chevron-down text-muted" style={{ fontSize: 10 }}></i>
+              </button>
+
+              {dropdownOpen && (
+                <>
+                  <div className="position-fixed top-0 start-0 w-100 h-100" style={{ zIndex: 1040 }}
+                    onClick={() => setDropdownOpen(false)} />
+                  <div className="position-absolute end-0 mt-1 bg-white rounded-3 shadow border"
+                    style={{ minWidth: 200, zIndex: 1050, top: "100%" }}>
+                    <div className="px-3 py-2 border-bottom">
+                      <div className="fw-semibold" style={{ fontSize: 13 }}>{session.nama}</div>
+                      <div className="text-muted" style={{ fontSize: 11 }}>{session.nama.includes("@") ? session.nama : ""}</div>
+                      <span className={`badge ${role === "admin" ? "bg-warning text-dark" : "bg-info"}`} style={{ fontSize: 10 }}>
+                        {role === "admin" ? "Admin" : "Pendata"}
+                      </span>
+                    </div>
+                      <div className="py-1">
+                      </div>
+                    <div className="border-top py-1">
+                      <button onClick={() => { setDropdownOpen(false); keluar(); }}
+                        className="dropdown-item d-flex align-items-center gap-2 px-3 py-2 text-danger"
+                        style={{ fontSize: 13 }}>
+                        <i className="bi bi-box-arrow-left"></i> Keluar
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </header>
 

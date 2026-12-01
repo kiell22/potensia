@@ -18,15 +18,17 @@ export default function BerandaPage() {
       <Navbar />
       <main>
         {/* ==================== HERO ==================== */}
-        <section className="hero-gradient min-h-screen flex items-center relative overflow-hidden pt-16">
+        <section className="min-h-screen flex items-center relative overflow-hidden pt-16"
+          style={{
+            backgroundImage: "url('/assets/background.webp')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
+          {/* Overlay gelap agar teks terbaca */}
+          <div className="absolute inset-0 bg-potensia-green-dark/70" aria-hidden="true" />
           <div className="absolute top-20 right-10 w-96 h-96 rounded-full bg-white/5 blur-3xl pointer-events-none" aria-hidden="true" />
           <div className="absolute bottom-10 left-0 w-72 h-72 rounded-full bg-potensia-gold/10 blur-3xl pointer-events-none" aria-hidden="true" />
-          {/* Ilustrasi gunung Cycloop */}
-          <div className="absolute bottom-0 right-0 opacity-10 pointer-events-none" aria-hidden="true">
-            <svg viewBox="0 0 600 300" className="w-[600px] h-auto fill-white">
-              <path d="M0,300 L150,80 L250,160 L350,40 L450,120 L550,20 L600,80 L600,300 Z" />
-            </svg>
-          </div>
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -251,12 +253,14 @@ export default function BerandaPage() {
         </section>
 
         {/* ==================== CTA ==================== */}
-        <section className="py-20 hero-gradient relative overflow-hidden">
-          <div className="absolute inset-0 opacity-10" aria-hidden="true">
-            <svg viewBox="0 0 1440 320" className="w-full h-full fill-white/20">
-              <path d="M0,160L48,165.3C96,171,192,181,288,197.3C384,213,480,235,576,218.7C672,203,768,149,864,138.7C960,128,1056,160,1152,165.3C1248,171,1344,149,1392,138.7L1440,128L1440,320L0,320Z" />
-            </svg>
-          </div>
+        <section className="py-20 relative overflow-hidden"
+          style={{
+            backgroundImage: "url('/assets/background.webp')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
+          <div className="absolute inset-0 bg-potensia-green-dark/75" aria-hidden="true" />
           <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
             <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white mb-4">Siap Berinvestasi di Tanah Papua?</h2>
             <p className="text-green-100 text-lg mb-8">Hubungi DPMPTSP Kabupaten Jayapura atau tanya langsung ke chatbot kami.</p>
